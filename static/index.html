@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Visadom — Your Visa, Simplified</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garant:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── Reset ─────────────────────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+
+/* ── Variables ─────────────────────────────────────────────────────────────── */
+:root{
+  --navy:    #1B3461;
+  --navy-d:  #122347;
+  --navy-l:  #264880;
+  --gold:    #C5993B;
+  --gold-l:  #DDB96A;
+  --teal:    #2E7D6E;
+  --cream:   #F7F4EE;
+  --cream-d: #EDE9DF;
+  --white:   #FFFFFF;
+  --ink:     #1A1A2A;
+  --muted:   #6B7387;
+  --border:  #D9D2C4;
+  --r:       6px;
+  --shadow:  0 4px 24px rgba(27,52,97,.10);
+  --shadow-lg:0 12px 48px rgba(27,52,97,.16);
+}
+
+/* ── Base ──────────────────────────────────────────────────────────────────── */
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:'Outfit',sans-serif;
+  font-size:16px;
+  line-height:1.65;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font-family:'Outfit',sans-serif;cursor:pointer;border:none;outline:none}
+
+/* ── Keyframes ─────────────────────────────────────────────────────────────── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes ripple{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.4);opacity:0}}
+@keyframes wave{0%,100%{transform:scaleY(0.4)}50%{transform:scaleY(1.0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes slideIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
+
+/* ── NAV ───────────────────────────────────────────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 72px;height:72px;
+  background:rgba(247,244,238,.92);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  transition:box-shadow .3s;
+}
+nav.scrolled{box-shadow:var(--shadow)}
+.logo{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Cormorant Garant',serif;
+  font-weight:700;font-size:26px;
+  color:var(--navy);letter-spacing:-.3px;
+}
+.logo-mark{
+  width:32px;height:32px;
+  background:var(--navy);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.logo-mark svg{width:18px;height:18px;fill:var(--gold)}
+.logo em{font-style:normal;color:var(--gold)}
+.nav-links{display:flex;gap:40px;list-style:none}
+.nav-links a{
+  color:var(--muted);font-size:14px;font-weight:500;
+  transition:color .2s;
+  position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:-2px;
+  width:0;height:1.5px;background:var(--gold);
+  transition:width .25s;
+}
+.nav-links a:hover{color:var(--navy)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{
+  background:var(--navy);color:var(--white);
+  border-radius:var(--r);padding:10px 24px;
+  font-size:14px;font-weight:600;
+  transition:background .2s,transform .15s;
+}
+.nav-cta:hover{background:var(--navy-l);transform:translateY(-1px)}
+
+/* ── HERO ──────────────────────────────────────────────────────────────────── */
+.hero{
+  position:relative;
+  min-height:100vh;
+  display:grid;grid-template-columns:1fr 1fr;
+  align-items:center;
+  padding:120px 72px 80px;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  right:-80px;top:-80px;
+  width:640px;height:640px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(197,153,59,.12) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-content{
+  position:relative;z-index:1;
+  animation:fadeUp .7s ease both;
+}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:999px;padding:6px 16px;
+  font-size:12px;font-weight:600;
+  color:var(--teal);letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:32px;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+.hero-pill::before{
+  content:'';width:7px;height:7px;
+  border-radius:50%;background:var(--teal);
+  animation:pulse 2s infinite;
+}
+h1{
+  font-family:'Cormorant Garant',serif;
+  font-size:clamp(48px,5.5vw,76px);
+  font-weight:700;line-height:1.08;
+  letter-spacing:-1.5px;
+  color:var(--navy);
+  margin-bottom:24px;
+}
+h1 em{font-style:italic;color:var(--gold)}
+.hero-sub{
+  font-size:17px;font-weight:300;
+  color:var(--muted);line-height:1.75;
+  max-width:460px;margin-bottom:44px;
+}
+.hero-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn-primary{
+  background:var(--navy);color:var(--white);
+  border-radius:var(--r);padding:14px 32px;
+  font-size:15px;font-weight:600;
+  transition:background .2s,transform .15s,box-shadow .2s;
+  box-shadow:0 4px 16px rgba(27,52,97,.28);
+}
+.btn-primary:hover{background:var(--navy-l);transform:translateY(-2px);box-shadow:0 8px 28px rgba(27,52,97,.32)}
+.btn-ghost{
+  background:transparent;color:var(--navy);
+  border:1.5px solid var(--border);border-radius:var(--r);
+  padding:13px 28px;font-size:15px;font-weight:500;
+  transition:border-color .2s,background .2s;
+}
+.btn-ghost:hover{border-color:var(--navy);background:rgba(27,52,97,.04)}
+
+/* hero visual panel */
+.hero-visual{
+  position:relative;z-index:1;
+  display:flex;justify-content:center;align-items:center;
+  animation:fadeIn .9s .2s ease both;
+}
+.passport-card{
+  width:340px;
+  background:var(--white);
+  border-radius:16px;
+  box-shadow:var(--shadow-lg);
+  overflow:hidden;
+  transform:rotate(2deg);
+  transition:transform .4s;
+}
+.passport-card:hover{transform:rotate(0deg) scale(1.01)}
+.passport-header{
+  background:var(--navy);
+  padding:28px 28px 20px;
+  position:relative;
+}
+.passport-header::after{
+  content:'';position:absolute;
+  bottom:-1px;left:0;right:0;height:24px;
+  background:var(--white);
+  clip-path:ellipse(55% 100% at 50% 100%);
+}
+.passport-eagle{text-align:center;font-size:36px;margin-bottom:6px;}
+.passport-country{
+  text-align:center;
+  font-family:'Cormorant Garant',serif;
+  color:var(--gold);font-size:11px;
+  font-weight:600;letter-spacing:.25em;
+  text-transform:uppercase;
+}
+.passport-body{padding:28px}
+.passport-photo-row{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px}
+.passport-photo{
+  width:64px;height:80px;
+  border-radius:4px;
+  background:linear-gradient(135deg,#e8e0d0,#d5cdc0);
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;flex-shrink:0;
+}
+.passport-fields{flex:1}
+.passport-field{margin-bottom:10px}
+.field-label{font-size:9px;font-weight:600;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.field-value{font-family:'Cormorant Garant',serif;font-size:16px;font-weight:600;color:var(--navy);margin-top:1px}
+.passport-stamps{
+  display:flex;gap:8px;flex-wrap:wrap;padding-top:16px;
+  border-top:1px dashed var(--border);margin-top:4px;
+}
+.stamp{
+  width:48px;height:48px;border-radius:50%;
+  border:2px solid;display:flex;align-items:center;justify-content:center;
+  font-size:18px;transform:rotate(-12deg);opacity:.7;
+  font-weight:700;font-size:9px;text-align:center;
+  padding:4px;line-height:1.2;letter-spacing:.05em;
+  text-transform:uppercase;
+}
+.stamp-1{border-color:var(--teal);color:var(--teal);transform:rotate(-15deg)}
+.stamp-2{border-color:var(--gold);color:var(--gold);transform:rotate(8deg)}
+.stamp-3{border-color:var(--navy);color:var(--navy);transform:rotate(-6deg)}
+
+/* floating badge */
+.hero-badge{
+  position:absolute;
+  top:-20px;right:-20px;
+  background:var(--gold);
+  color:var(--white);
+  border-radius:12px;
+  padding:14px 18px;
+  font-size:13px;font-weight:600;
+  box-shadow:0 8px 24px rgba(197,153,59,.4);
+  transform:rotate(-3deg);
+}
+.hero-badge strong{display:block;font-size:22px;font-family:'Cormorant Garant',serif}
+
+/* stats strip */
+.stats-strip{
+  background:var(--navy);
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:40px 72px;
+}
+.stat-item{
+  text-align:center;
+  border-right:1px solid rgba(255,255,255,.12);
+  padding:0 20px;
+}
+.stat-item:last-child{border-right:none}
+.stat-num{
+  font-family:'Cormorant Garant',serif;
+  font-size:42px;font-weight:700;
+  color:var(--white);letter-spacing:-1px;line-height:1;
+}
+.stat-num span{color:var(--gold-l)}
+.stat-label{font-size:12px;font-weight:400;color:rgba(255,255,255,.55);margin-top:4px;letter-spacing:.05em}
+
+/* ── SERVICES ───────────────────────────────────────────────────────────────── */
+section{padding:96px 72px}
+.section-eyebrow{
+  font-size:11px;font-weight:600;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-eyebrow::before{content:'';display:block;width:28px;height:1.5px;background:var(--gold)}
+.section-title{
+  font-family:'Cormorant Garant',serif;
+  font-size:clamp(34px,3.8vw,52px);
+  font-weight:700;letter-spacing:-1px;line-height:1.1;
+  color:var(--navy);margin-bottom:16px;
+}
+.section-sub{font-size:16px;font-weight:300;color:var(--muted);max-width:520px;line-height:1.75}
+
+.services-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:24px;margin-top:56px;
+}
+.service-card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:36px 32px;
+  transition:border-color .25s,transform .25s,box-shadow .25s;
+  position:relative;overflow:hidden;
+}
+.service-card::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-l));
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .3s;
+}
+.service-card:hover{border-color:transparent;transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.service-card:hover::before{transform:scaleX(1)}
+.service-icon{
+  width:52px;height:52px;border-radius:10px;
+  background:rgba(27,52,97,.07);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;margin-bottom:20px;
+  transition:background .25s;
+}
+.service-card:hover .service-icon{background:rgba(197,153,59,.12)}
+.service-name{font-family:'Cormorant Garant',serif;font-size:20px;font-weight:700;color:var(--navy);margin-bottom:10px}
+.service-desc{font-size:14px;color:var(--muted);line-height:1.7}
+.service-link{
+  display:inline-flex;align-items:center;gap:5px;
+  margin-top:18px;font-size:13px;font-weight:600;
+  color:var(--navy);transition:gap .2s,color .2s;
+}
+.service-link:hover{gap:10px;color:var(--gold)}
+
+/* ── PROCESS ────────────────────────────────────────────────────────────────── */
+#process{background:var(--cream-d);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.process-header{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:40px;margin-bottom:64px}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);position:relative;gap:0}
+.steps-grid::before{
+  content:'';position:absolute;
+  top:38px;left:10%;right:10%;height:1px;
+  background:repeating-linear-gradient(90deg,var(--border) 0,var(--border) 8px,transparent 8px,transparent 18px);
+  z-index:0;
+}
+.step-item{position:relative;z-index:1;padding:0 24px;text-align:center}
+.step-circle{
+  width:76px;height:76px;border-radius:50%;
+  background:var(--white);border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 24px;
+  font-family:'Cormorant Garant',serif;font-size:28px;font-weight:700;color:var(--navy);
+  box-shadow:0 4px 16px rgba(0,0,0,.08);
+  transition:background .3s,color .3s,border-color .3s;
+}
+.step-item:hover .step-circle{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.step-icon{font-size:26px;margin-bottom:4px}
+.step-name{font-family:'Cormorant Garant',serif;font-size:18px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.step-desc{font-size:13.5px;color:var(--muted);line-height:1.65}
+
+/* ── TRUST ─────────────────────────────────────────────────────────────────── */
+.trust-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.trust-features{display:flex;flex-direction:column;gap:28px;margin-top:40px}
+.trust-feat{
+  display:flex;gap:18px;align-items:flex-start;
+  padding:24px;background:var(--white);
+  border:1px solid var(--border);border-radius:10px;
+  transition:box-shadow .25s,transform .25s;
+}
+.trust-feat:hover{box-shadow:var(--shadow);transform:translateX(4px)}
+.feat-icon{
+  width:44px;height:44px;flex-shrink:0;
+  border-radius:8px;background:rgba(27,52,97,.06);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+}
+.feat-title{font-weight:600;color:var(--navy);margin-bottom:4px;font-size:15px}
+.feat-desc{font-size:13.5px;color:var(--muted);line-height:1.6}
+.trust-visual{position:relative}
+.map-card{background:var(--navy);border-radius:16px;padding:40px;color:var(--white);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+.map-card::before{content:'🌍';position:absolute;right:-20px;bottom:-20px;font-size:180px;opacity:.08;pointer-events:none}
+.countries-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:24px}
+.country-chip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:8px 12px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:6px}
+.map-label{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:8px}
+.map-title{font-family:'Cormorant Garant',serif;font-size:28px;font-weight:700;color:var(--gold-l);margin-bottom:4px}
+.map-sub{font-size:13px;color:rgba(255,255,255,.6)}
+
+/* ── TESTIMONIALS ──────────────────────────────────────────────────────────── */
+#testimonials{background:var(--cream-d);border-top:1px solid var(--border)}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:52px}
+.testi-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:32px;transition:box-shadow .25s}
+.testi-card:hover{box-shadow:var(--shadow)}
+.testi-stars{color:var(--gold);font-size:14px;margin-bottom:16px;letter-spacing:2px}
+.testi-text{font-family:'Cormorant Garant',serif;font-size:18px;font-style:italic;color:var(--navy);line-height:1.6;margin-bottom:24px}
+.testi-author{display:flex;align-items:center;gap:14px}
+.testi-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--navy-l),var(--navy));display:flex;align-items:center;justify-content:center;color:var(--gold-l);font-family:'Cormorant Garant',serif;font-size:18px;font-weight:700;flex-shrink:0}
+.testi-name{font-weight:600;font-size:14px;color:var(--navy)}
+.testi-role{font-size:12px;color:var(--muted)}
+
+/* ── FAQ ──────────────────────────────────────────────────────────────────── */
+.faq-list{max-width:720px;margin:52px auto 0}
+.faq-item{border-bottom:1px solid var(--border);padding:22px 0}
+.faq-q{display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:16px;font-weight:500;font-size:16px;color:var(--navy);transition:color .2s;user-select:none}
+.faq-q:hover{color:var(--gold)}
+.faq-arrow{width:28px;height:28px;border-radius:50%;background:rgba(27,52,97,.06);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .3s,background .2s;font-size:14px;color:var(--navy)}
+.faq-item.open .faq-arrow{transform:rotate(180deg);background:var(--navy);color:var(--white)}
+.faq-a{max-height:0;overflow:hidden;font-size:14.5px;color:var(--muted);line-height:1.75;transition:max-height .35s ease,padding .25s}
+.faq-item.open .faq-a{max-height:200px;padding-top:14px}
+
+/* ── CTA ──────────────────────────────────────────────────────────────────── */
+#cta{background:var(--navy);text-align:center}
+#cta .section-eyebrow{justify-content:center;color:var(--gold-l)}
+#cta .section-eyebrow::before{background:var(--gold-l)}
+#cta .section-title{color:var(--white)}
+#cta .section-sub{color:rgba(255,255,255,.6);margin:0 auto 48px}
+.cta-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn-gold{background:var(--gold);color:var(--white);border-radius:var(--r);padding:14px 32px;font-size:15px;font-weight:600;transition:background .2s,transform .15s;box-shadow:0 4px 20px rgba(197,153,59,.4)}
+.btn-gold:hover{background:var(--gold-l);transform:translateY(-2px)}
+.btn-outline-white{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.3);border-radius:var(--r);padding:13px 28px;font-size:15px;font-weight:500;transition:border-color .2s,background .2s}
+.btn-outline-white:hover{border-color:var(--white);background:rgba(255,255,255,.08)}
+
+/* ── FOOTER ──────────────────────────────────────────────────────────────── */
+footer{background:var(--ink);padding:72px 72px 40px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px}
+.footer-logo{font-family:'Cormorant Garant',serif;font-size:28px;font-weight:700;color:var(--white);margin-bottom:16px}
+.footer-logo em{font-style:normal;color:var(--gold)}
+.footer-about{font-size:13.5px;color:rgba(255,255,255,.45);line-height:1.75}
+.footer-col h4{font-size:12px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:20px}
+.footer-col a{display:block;color:rgba(255,255,255,.55);font-size:13.5px;margin-bottom:10px;transition:color .2s}
+.footer-col a:hover{color:var(--gold-l)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:32px;border-top:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.3);font-size:13px}
+.footer-legal{display:flex;gap:24px}
+.footer-legal a{color:rgba(255,255,255,.3);transition:color .2s}
+.footer-legal a:hover{color:var(--gold-l)}
+
+/* ── FAB ──────────────────────────────────────────────────────────────────── */
+#call-fab{
+  position:fixed;bottom:32px;right:32px;z-index:300;
+  width:64px;height:64px;border-radius:50%;
+  background:var(--navy);color:var(--white);
+  box-shadow:0 8px 32px rgba(27,52,97,.4);
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .2s,box-shadow .2s;
+}
+#call-fab svg{width:26px;height:26px;fill:var(--white)}
+#call-fab:hover{transform:scale(1.08);box-shadow:0 12px 40px rgba(27,52,97,.5)}
+.fab-rings{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.fab-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(27,52,97,.3);animation:ripple 2.4s ease-out infinite}
+.fab-ring:nth-child(2){animation-delay:.8s}
+.fab-ring:nth-child(3){animation-delay:1.6s}
+.fab-tooltip{
+  position:absolute;right:76px;top:50%;transform:translateY(-50%);
+  background:var(--ink);color:var(--white);
+  font-size:13px;font-weight:500;
+  padding:8px 14px;border-radius:var(--r);
+  white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.fab-tooltip::after{content:'';position:absolute;right:-7px;top:50%;transform:translateY(-50%);border:7px solid transparent;border-right:none;border-left-color:var(--ink)}
+#call-fab:hover .fab-tooltip{opacity:1}
+
+/* ════════════════════════════════════════════════════════
+   ASSISTANT OVERLAY (Mode Picker + Call + Chat)
+════════════════════════════════════════════════════════ */
+#assistant-overlay{
+  position:fixed;inset:0;z-index:400;
+  background:rgba(17,28,46,.72);
+  backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+  animation:fadeIn .2s ease;
+}
+#assistant-overlay.open{display:flex}
+
+/* ── Mode picker card ─────────────────────────────────── */
+#mode-picker{
+  width:460px;
+  background:var(--white);
+  border-radius:24px;
+  box-shadow:0 32px 96px rgba(0,0,0,.35);
+  overflow:hidden;
+  animation:scaleIn .28s ease both;
+}
+.picker-header{
+  background:var(--navy);
+  padding:40px 36px 32px;
+  text-align:center;
+}
+.picker-avatar{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,#2E7D6E,#1B5E52);
+  border:3px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:36px;margin:0 auto 16px;
+}
+.picker-name{font-family:'Cormorant Garant',serif;font-size:26px;font-weight:700;color:var(--white);margin-bottom:4px}
+.picker-title{font-size:13px;color:rgba(255,255,255,.55);margin-bottom:20px}
+.picker-tagline{
+  display:inline-block;
+  background:rgba(197,153,59,.2);
+  border:1px solid rgba(197,153,59,.35);
+  color:var(--gold-l);
+  border-radius:999px;padding:5px 16px;
+  font-size:12px;font-weight:600;letter-spacing:.06em;
+}
+.picker-body{padding:32px 36px 36px}
+.picker-prompt{
+  font-size:15px;font-weight:500;color:var(--ink);
+  text-align:center;margin-bottom:24px;
+}
+.picker-prompt span{color:var(--muted);font-weight:400;font-size:13px;display:block;margin-top:4px}
+.picker-modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.mode-btn{
+  position:relative;
+  padding:22px 18px;
+  border-radius:14px;
+  border:2px solid var(--border);
+  background:var(--white);
+  text-align:center;
+  transition:border-color .25s,background .25s,transform .2s,box-shadow .2s;
+  cursor:pointer;
+  overflow:hidden;
+}
+.mode-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(27,52,97,.04),transparent);
+  opacity:0;transition:opacity .25s;
+}
+.mode-btn:hover{border-color:var(--navy-l);background:rgba(27,52,97,.02);transform:translateY(-2px);box-shadow:0 8px 28px rgba(27,52,97,.12)}
+.mode-btn:hover::before{opacity:1}
+.mode-btn.active{border-color:var(--navy);background:rgba(27,52,97,.04)}
+.mode-icon{font-size:32px;margin-bottom:10px;display:block}
+.mode-label{font-weight:700;font-size:16px;color:var(--navy);margin-bottom:4px}
+.mode-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.mode-badge{
+  position:absolute;top:10px;right:10px;
+  background:var(--teal);color:var(--white);
+  font-size:9px;font-weight:700;letter-spacing:.08em;
+  padding:2px 7px;border-radius:999px;text-transform:uppercase;
+}
+.picker-close{
+  display:flex;align-items:center;justify-content:center;
+  gap:6px;width:100%;padding:10px;
+  background:none;border:none;color:var(--muted);font-size:13px;
+  cursor:pointer;transition:color .2s;
+}
+.picker-close:hover{color:var(--navy)}
+
+/* ── Shared modal shell ───────────────────────────────── */
+#modal-shell{
+  width:400px;
+  background:var(--white);
+  border-radius:20px;
+  box-shadow:0 24px 80px rgba(0,0,0,.32);
+  overflow:hidden;
+  animation:scaleIn .25s ease both;
+  display:none;
+  flex-direction:column;
+  max-height:90vh;
+}
+#modal-shell.open{display:flex}
+
+/* modal header */
+.modal-header{
+  background:var(--navy);
+  padding:28px 24px 20px;
+  flex-shrink:0;
+}
+.modal-header-row{display:flex;align-items:center;gap:14px}
+.modal-agent-avatar{
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,#2E7D6E,#1B5E52);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;flex-shrink:0;
+  border:2px solid rgba(255,255,255,.2);
+  position:relative;
+}
+.avatar-ring{position:absolute;inset:-5px;border-radius:50%;border:2px solid rgba(197,153,59,.5);animation:ripple 2s ease-out infinite;display:none}
+.avatar-ring:nth-child(2){animation-delay:.7s;inset:-10px;display:none}
+.speaking-active .avatar-ring,.speaking-active .avatar-ring:nth-child(2){display:block}
+.modal-agent-info{flex:1;min-width:0}
+.modal-agent-name{font-family:'Cormorant Garant',serif;font-size:18px;font-weight:700;color:var(--white);margin-bottom:1px}
+.modal-agent-role{font-size:12px;color:rgba(255,255,255,.5)}
+.modal-close{
+  width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,.12);
+  color:rgba(255,255,255,.7);font-size:16px;
+  display:flex;align-items:center;justify-content:center;
+  border:none;cursor:pointer;transition:background .2s;flex-shrink:0;
+}
+.modal-close:hover{background:rgba(255,255,255,.22)}
+
+/* status bar */
+.modal-status-bar{
+  display:flex;align-items:center;gap:8px;
+  margin-top:14px;padding-top:14px;
+  border-top:1px solid rgba(255,255,255,.1);
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--gold-l);flex-shrink:0}
+.status-dot.active{background:#4ade80;animation:pulse 1.2s infinite}
+#modal-status-text{font-size:12px;font-weight:500;color:rgba(255,255,255,.75);flex:1}
+.mode-indicator{
+  font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  padding:3px 10px;border-radius:999px;
+}
+.mode-indicator.call{background:rgba(46,125,110,.3);color:#6ee7b7}
+.mode-indicator.chat{background:rgba(197,153,59,.25);color:var(--gold-l)}
+
+/* waveform (call mode) */
+.waveform{display:flex;gap:3px;align-items:center;height:28px;margin-top:14px}
+.wave-bar{width:3px;border-radius:99px;background:rgba(255,255,255,.25);animation:wave .8s ease-in-out infinite}
+.wave-bar:nth-child(1){height:8px;animation-delay:0s}
+.wave-bar:nth-child(2){height:20px;animation-delay:.1s}
+.wave-bar:nth-child(3){height:28px;animation-delay:.2s}
+.wave-bar:nth-child(4){height:16px;animation-delay:.3s}
+.wave-bar:nth-child(5){height:24px;animation-delay:.15s}
+.wave-bar:nth-child(6){height:12px;animation-delay:.05s}
+.wave-bar:nth-child(7){height:28px;animation-delay:.25s}
+.wave-bar:nth-child(8){height:18px;animation-delay:.35s}
+.wave-bar:nth-child(9){height:22px;animation-delay:.1s}
+.waveform.wf-speaking .wave-bar{background:rgba(197,153,59,.8)}
+.waveform.wf-recording .wave-bar{background:rgba(74,222,128,.8)}
+.waveform:not(.wf-speaking):not(.wf-recording) .wave-bar{animation:none;height:3px;opacity:.3}
+#modal-waveform{display:none}
+
+/* ── Conversation area ───────────────────────────────── */
+#modal-convo{
+  flex:1;
+  overflow-y:auto;
+  padding:20px;
+  background:#FAFAF8;
+  border-top:1px solid var(--border);
+  scroll-behavior:smooth;
+}
+#modal-convo:empty::before{
+  content:'Your conversation will appear here…';
+  display:block;color:var(--muted);font-size:13px;text-align:center;padding:20px 0;
+}
+
+/* message bubbles */
+.msg{display:flex;gap:10px;margin-bottom:14px;animation:slideUp .2s ease}
+.msg.user{flex-direction:row-reverse}
+.msg-bubble{
+  max-width:78%;padding:12px 15px;border-radius:16px;
+  font-size:14px;line-height:1.6;
+}
+.msg.agent .msg-bubble{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-bottom-left-radius:4px;
+  color:var(--ink);
+}
+.msg.user .msg-bubble{
+  background:var(--navy);color:var(--white);
+  border-bottom-right-radius:4px;
+}
+.msg-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,#2E7D6E,#1B5E52);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;flex-shrink:0;align-self:flex-end;
+}
+.msg.user .msg-avatar{background:var(--navy-l)}
+
+/* typing indicator */
+.typing-bubble .msg-bubble{background:var(--white);border:1px solid var(--border);padding:14px 18px}
+.typing-dots{display:flex;gap:4px;align-items:center}
+.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:wave .6s infinite}
+.typing-dots span:nth-child(2){animation-delay:.15s}
+.typing-dots span:nth-child(3){animation-delay:.3s}
+
+/* streaming cursor */
+.stream-cursor{display:inline-block;width:2px;height:14px;background:var(--ink);border-radius:1px;margin-left:2px;vertical-align:middle;animation:blink .7s step-end infinite}
+
+/* call transcript lines (for call mode) */
+.tr-line{font-size:13.5px;line-height:1.6;margin-bottom:10px;animation:slideUp .2s ease}
+.tr-speaker{font-weight:600;margin-right:4px}
+.tr-speaker.agent{color:var(--teal)}
+.tr-speaker.user{color:var(--navy)}
+
+/* ── Call controls ───────────────────────────────────── */
+#call-controls{
+  padding:20px 24px;
+  display:flex;align-items:center;justify-content:center;gap:18px;
+  border-top:1px solid var(--border);
+  background:var(--white);
+  flex-shrink:0;
+  display:none;
+}
+#call-controls.visible{display:flex}
+.ctrl-btn{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-size:11px;font-weight:500;color:var(--muted);
+  background:none;border:none;cursor:pointer;transition:color .2s;
+}
+.ctrl-btn .cb-circle{
+  width:46px;height:46px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;
+  border:1.5px solid var(--border);background:var(--white);
+  transition:background .2s,border-color .2s,transform .15s;
+}
+.ctrl-btn:hover .cb-circle{border-color:var(--navy);transform:scale(1.06)}
+.ctrl-btn.disabled{opacity:.35;pointer-events:none}
+
+#mic-btn-main{
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  font-size:12px;font-weight:600;color:var(--navy);
+  background:none;border:none;cursor:pointer;transition:color .2s;
+}
+#mic-btn-main .mic-circle{
+  width:68px;height:68px;border-radius:50%;
+  background:var(--navy);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;
+  box-shadow:0 4px 20px rgba(27,52,97,.3);
+  transition:transform .15s,box-shadow .2s,background .2s;
+  position:relative;
+}
+#mic-btn-main:hover .mic-circle{transform:scale(1.06);box-shadow:0 8px 32px rgba(27,52,97,.4)}
+#mic-btn-main.recording .mic-circle{background:var(--teal);box-shadow:0 4px 24px rgba(46,125,110,.5)}
+#mic-btn-main.recording .mic-circle::after{
+  content:'';position:absolute;inset:-6px;border-radius:50%;
+  border:2px solid rgba(46,125,110,.4);animation:ripple 1.2s ease-out infinite;
+}
+#mic-btn-main.disabled{opacity:.4;pointer-events:none}
+#end-call-btn .cb-circle{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.25);font-size:21px}
+#end-call-btn{color:#dc2626}
+#end-call-btn:hover .cb-circle{background:#dc2626;border-color:#dc2626;color:var(--white)}
+.call-hint{text-align:center;font-size:12px;color:var(--muted);padding:0 24px 16px;min-height:28px}
+
+/* ── Chat controls ───────────────────────────────────── */
+#chat-controls{
+  padding:16px 20px;
+  border-top:1px solid var(--border);
+  background:var(--white);
+  flex-shrink:0;
+  display:none;
+}
+#chat-controls.visible{display:block}
+.chat-input-row{display:flex;gap:10px;align-items:flex-end}
+#chat-input{
+  flex:1;
+  background:var(--cream);
+  border:1.5px solid var(--border);
+  border-radius:12px;
+  padding:12px 16px;
+  font-family:'Outfit',sans-serif;
+  font-size:14px;color:var(--ink);
+  resize:none;min-height:46px;max-height:140px;
+  line-height:1.5;
+  transition:border-color .2s;
+  outline:none;
+}
+#chat-input:focus{border-color:var(--navy)}
+#chat-input::placeholder{color:var(--muted)}
+#chat-send-btn{
+  width:46px;height:46px;border-radius:12px;
+  background:var(--navy);color:var(--white);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;border:none;cursor:pointer;flex-shrink:0;
+  transition:background .2s,transform .15s;
+}
+#chat-send-btn:hover{background:var(--navy-l);transform:translateY(-1px)}
+#chat-send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.chat-hint{font-size:11px;color:var(--muted);text-align:center;margin-top:8px}
+
+/* spinner */
+.spinner{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(27,52,97,.2);border-top-color:var(--navy);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:5px}
+
+/* ── Scroll animations ──────────────────────────────── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* ── Responsive ─────────────────────────────────────── */
+@media(max-width:1024px){
+  nav{padding:0 36px}
+  .hero{padding:120px 36px 72px;grid-template-columns:1fr}
+  .hero-visual{margin-top:48px}
+  .stats-strip{grid-template-columns:repeat(2,1fr);padding:40px 36px;gap:1px}
+  section{padding:72px 36px}
+  .services-grid{grid-template-columns:repeat(2,1fr)}
+  .steps-grid{grid-template-columns:repeat(2,1fr);gap:32px}
+  .steps-grid::before{display:none}
+  .trust-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:36px}
+}
+@media(max-width:640px){
+  nav{padding:0 20px}
+  .nav-links,.nav-cta{display:none}
+  .hero{padding:100px 20px 60px}
+  .passport-card{width:280px}
+  .stats-strip{grid-template-columns:repeat(2,1fr);padding:28px 20px}
+  section{padding:56px 20px}
+  .services-grid{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr}
+  .process-header{grid-template-columns:1fr}
+  .steps-grid{grid-template-columns:1fr}
+  footer{padding:48px 20px 32px}
+  .footer-grid{grid-template-columns:1fr}
+  .footer-bottom{flex-direction:column;gap:16px;text-align:center}
+  #mode-picker,#modal-shell{width:calc(100vw - 32px);margin:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────────────────────────── -->
+<nav id="main-nav">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+    </div>
+    Visa<em>dom</em>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">How It Works</a></li>
+    <li><a href="#why">Why Visadom</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta">Get Free Consultation</button>
+</nav>
+
+<!-- ── HERO ─────────────────────────────────────────────────────────────────── -->
+<header class="hero">
+  <div class="hero-content">
+    <div class="hero-pill">Trusted Visa Specialists Since 2012</div>
+    <h1>Your visa journey,<br>made <em>effortless.</em></h1>
+    <p class="hero-sub">From tourist permits to long-stay work visas — Visadom navigates the paperwork, the embassies, and the uncertainty so you don't have to.</p>
+    <div class="hero-actions">
+      <button class="btn-primary">Start Your Application →</button>
+      <button class="btn-ghost">Check Visa Requirements</button>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div style="position:relative">
+      <div class="passport-card">
+        <div class="passport-header">
+          <div class="passport-eagle">🌐</div>
+          <div class="passport-country">International Travel Document</div>
+        </div>
+        <div class="passport-body">
+          <div class="passport-photo-row">
+            <div class="passport-photo">🧑‍💼</div>
+            <div class="passport-fields">
+              <div class="passport-field"><div class="field-label">Surname</div><div class="field-value">Johnson</div></div>
+              <div class="passport-field"><div class="field-label">Given Names</div><div class="field-value">Sarah Marie</div></div>
+              <div class="passport-field"><div class="field-label">Status</div><div class="field-value" style="color:var(--teal)">✓ Approved</div></div>
+            </div>
+          </div>
+          <div class="passport-stamps">
+            <div class="stamp stamp-1">UK<br>Entry</div>
+            <div class="stamp stamp-2">Schengen<br>Valid</div>
+            <div class="stamp stamp-3">USA<br>B1/B2</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-badge"><strong>98.7%</strong>Approval Rate</div>
+    </div>
+  </div>
+</header>
+
+<!-- ── STATS ─────────────────────────────────────────────────────────────────── -->
+<div class="stats-strip">
+  <div class="stat-item"><div class="stat-num">12<span>k+</span></div><div class="stat-label">Visas processed</div></div>
+  <div class="stat-item"><div class="stat-num">98<span>%</span></div><div class="stat-label">Approval rate</div></div>
+  <div class="stat-item"><div class="stat-num">60<span>+</span></div><div class="stat-label">Countries covered</div></div>
+  <div class="stat-item"><div class="stat-num">11<span>yrs</span></div><div class="stat-label">Of expertise</div></div>
+</div>
+
+<!-- ── SERVICES ──────────────────────────────────────────────────────────────── -->
+<section id="services">
+  <div class="section-eyebrow">Our Services</div>
+  <div class="section-title">Every visa type,<br>handled expertly.</div>
+  <p class="section-sub">Whether you're travelling for leisure, work, study, or family — we have a dedicated solution for your needs.</p>
+  <div class="services-grid">
+    <div class="service-card reveal"><div class="service-icon">✈️</div><div class="service-name">Tourist & Visitor Visa</div><p class="service-desc">Short-stay permits for holidays, family visits, and tourism across Schengen, UK, US, and 60+ destinations.</p><div class="service-link">Learn more →</div></div>
+    <div class="service-card reveal"><div class="service-icon">💼</div><div class="service-name">Work & Business Visa</div><p class="service-desc">Skilled worker permits, business conference visas, and employer-sponsored applications managed end to end.</p><div class="service-link">Learn more →</div></div>
+    <div class="service-card reveal"><div class="service-icon">🎓</div><div class="service-name">Student Visa</div><p class="service-desc">University and college admissions visa support — including CAS letters, financial documentation, and interview prep.</p><div class="service-link">Learn more →</div></div>
+    <div class="service-card reveal"><div class="service-icon">👨‍👩‍👧</div><div class="service-name">Family Reunification</div><p class="service-desc">Spouse, dependent, and family settlement visas for reuniting with loved ones abroad, handled with care.</p><div class="service-link">Learn more →</div></div>
+    <div class="service-card reveal"><div class="service-icon">🔄</div><div class="service-name">Visa Renewal & Extension</div><p class="service-desc">Timely renewal of expired or expiring visas — we track deadlines and handle submissions well in advance.</p><div class="service-link">Learn more →</div></div>
+    <div class="service-card reveal"><div class="service-icon">📄</div><div class="service-name">Document & Translation</div><p class="service-desc">Certified translations, notarisation, and authentication of all supporting documents for any embassy requirement.</p><div class="service-link">Learn more →</div></div>
+  </div>
+</section>
+
+<!-- ── PROCESS ───────────────────────────────────────────────────────────────── -->
+<section id="process">
+  <div class="process-header">
+    <div>
+      <div class="section-eyebrow">How It Works</div>
+      <div class="section-title">Four steps to<br>your approval.</div>
+    </div>
+    <p class="section-sub" style="margin-top:0">We've refined our process over thousands of applications to make it as smooth and stress-free as possible for you.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-item reveal"><div class="step-circle">01</div><div class="step-icon">🗣️</div><div class="step-name">Consultation</div><p class="step-desc">Speak with one of our visa consultants — in person, by phone, or via our AI assistant — to assess your eligibility and the right visa type for you.</p></div>
+    <div class="step-item reveal"><div class="step-circle">02</div><div class="step-icon">📋</div><div class="step-name">Documentation</div><p class="step-desc">We provide a personalised checklist and review every document for completeness, accuracy, and embassy compliance before submission.</p></div>
+    <div class="step-item reveal"><div class="step-circle">03</div><div class="step-icon">📬</div><div class="step-name">Application</div><p class="step-desc">We submit your application, schedule embassy appointments, and track your case from acknowledgement to decision.</p></div>
+    <div class="step-item reveal"><div class="step-circle">04</div><div class="step-icon">🎉</div><div class="step-name">Collect & Travel</div><p class="step-desc">On approval, we guide you through collecting your visa or e-visa confirmation — then you're ready to travel with confidence.</p></div>
+  </div>
+</section>
+
+<!-- ── WHY VISADOM ────────────────────────────────────────────────────────────── -->
+<section id="why">
+  <div class="trust-grid">
+    <div class="reveal">
+      <div class="section-eyebrow">Why Visadom</div>
+      <div class="section-title">More than a<br>filing service.</div>
+      <p class="section-sub">We're your advocates in the application process — dedicated to accuracy, transparency, and your peace of mind.</p>
+      <div class="trust-features">
+        <div class="trust-feat"><div class="feat-icon">⚡</div><div><div class="feat-title">Fast-Track Processing</div><p class="feat-desc">Our embassy relationships and optimised workflows mean your application moves faster than standard timelines.</p></div></div>
+        <div class="trust-feat"><div class="feat-icon">🔍</div><div><div class="feat-title">Document Review Guarantee</div><p class="feat-desc">Every file is reviewed by a senior consultant before submission. We catch errors before embassies do.</p></div></div>
+        <div class="trust-feat"><div class="feat-icon">📡</div><div><div class="feat-title">Live Application Tracking</div><p class="feat-desc">Monitor your application status in real time via your personal Visadom dashboard — no chasing, no guessing.</p></div></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="map-card">
+        <div class="map-label">Destinations we cover</div>
+        <div class="map-title">60+ Countries</div>
+        <div class="map-sub">Including all Schengen zones, UK, USA, Canada, Australia, UAE, and more</div>
+        <div class="countries-grid">
+          <div class="country-chip">🇬🇧 United Kingdom</div>
+          <div class="country-chip">🇺🇸 United States</div>
+          <div class="country-chip">🇩🇪 Germany</div>
+          <div class="country-chip">🇨🇦 Canada</div>
+          <div class="country-chip">🇦🇺 Australia</div>
+          <div class="country-chip">🇦🇪 UAE</div>
+          <div class="country-chip">🇫🇷 France</div>
+          <div class="country-chip">🇳🇱 Netherlands</div>
+          <div class="country-chip">🇨🇦 + 52 more</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── TESTIMONIALS ───────────────────────────────────────────────────────────── -->
+<section id="testimonials">
+  <div class="section-eyebrow">Client Stories</div>
+  <div class="section-title">Thousands of journeys<br>started here.</div>
+  <div class="testi-grid">
+    <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><p class="testi-text">"Visadom handled my UK Skilled Worker visa from start to finish. Within three weeks I had my BRP in hand. Truly stress-free."</p><div class="testi-author"><div class="testi-avatar">CU</div><div><div class="testi-name">Chidi Umeora</div><div class="testi-role">Software Engineer, Lagos → London</div></div></div></div>
+    <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><p class="testi-text">"Applied for a Schengen tourist visa after two previous rejections elsewhere. Visadom identified exactly what was missing. Approved first try."</p><div class="testi-author"><div class="testi-avatar">FA</div><div><div class="testi-name">Fatima Aliyu</div><div class="testi-role">Business Owner, Abuja</div></div></div></div>
+    <div class="testi-card reveal"><div class="testi-stars">★★★★★</div><p class="testi-text">"My daughter's student visa to Canada was processed in record time. The team was responsive, thorough, and genuinely cared about the outcome."</p><div class="testi-author"><div class="testi-avatar">KO</div><div><div class="testi-name">Kehinde Oladele</div><div class="testi-role">Parent, Ibadan</div></div></div></div>
+  </div>
+</section>
+
+<!-- ── FAQ ────────────────────────────────────────────────────────────────────── -->
+<section id="faq">
+  <div style="text-align:center;max-width:600px;margin:0 auto">
+    <div class="section-eyebrow" style="justify-content:center">FAQ</div>
+    <div class="section-title">Common questions,<br>clear answers.</div>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item"><div class="faq-q">How long does a visa application take? <span class="faq-arrow">▾</span></div><div class="faq-a">Processing times vary by embassy and visa type — from 3 business days for some tourist visas to 8–12 weeks for skilled worker applications. We will give you a realistic timeline at your consultation and track progress throughout.</div></div>
+    <div class="faq-item"><div class="faq-q">What are your service fees? <span class="faq-arrow">▾</span></div><div class="faq-a">Fees depend on the visa type, destination country, and complexity of your case. All pricing is provided upfront after your free initial consultation — there are no hidden charges. Embassy fees are separate and paid directly to the embassy.</div></div>
+    <div class="faq-item"><div class="faq-q">Can you help if I've been refused before? <span class="faq-arrow">▾</span></div><div class="faq-a">Yes. Previous refusals are not uncommon, and we specialise in identifying the root cause. We review your refusal letter, address the specific concerns, and build a stronger, more compelling application for resubmission.</div></div>
+    <div class="faq-item"><div class="faq-q">Do I need to come in person? <span class="faq-arrow">▾</span></div><div class="faq-a">Most of our services can be handled remotely. Document uploads, consultations by video call or phone, and application submissions are all available online. You may still need to attend the embassy biometrics appointment in person depending on your visa type.</div></div>
+    <div class="faq-item"><div class="faq-q">Is approval guaranteed? <span class="faq-arrow">▾</span></div><div class="faq-a">No visa agency can legally guarantee approval — the final decision always rests with the embassy or consulate. What we can guarantee is a meticulously prepared, accurate, and well-presented application that gives you the strongest possible chance of success.</div></div>
+  </div>
+</section>
+
+<!-- ── CTA ─────────────────────────────────────────────────────────────────────── -->
+<section id="cta">
+  <div class="section-eyebrow">Get started today</div>
+  <div class="section-title">Ready to start<br>your journey?</div>
+  <p class="section-sub">Speak with a Visadom consultant — or try our AI assistant Adaeze right now. Choose voice call or text chat.</p>
+  <div class="cta-actions">
+    <button class="btn-gold">Book Free Consultation →</button>
+    <button class="btn-outline-white" onclick="openAssistant()">🤖 Talk to Adaeze (AI)</button>
+  </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────────────────── -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div><div class="footer-logo">Visa<em>dom</em></div><p class="footer-about">Specialists in international visa processing since 2012. Trusted by over 12,000 clients across Nigeria and West Africa.</p></div>
+    <div class="footer-col"><h4>Services</h4><a href="#">Tourist Visa</a><a href="#">Work Visa</a><a href="#">Student Visa</a><a href="#">Family Visa</a><a href="#">Renewals</a></div>
+    <div class="footer-col"><h4>Company</h4><a href="#">About Us</a><a href="#">Our Team</a><a href="#">Careers</a><a href="#">News</a></div>
+    <div class="footer-col"><h4>Contact</h4><a href="#">Lagos Office</a><a href="#">Abuja Office</a><a href="tel:+2348000000000">+234 800 000 0000</a><a href="mailto:hello@visadom.ng">hello@visadom.ng</a></div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2025 Visadom Ltd. All rights reserved.</div>
+    <div class="footer-legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Cookies</a></div>
+  </div>
+</footer>
+
+<!-- ── FAB ────────────────────────────────────────────────────────────────────── -->
+<button id="call-fab" aria-label="Talk to Adaeze" onclick="openAssistant()">
+  <div class="fab-rings"><div class="fab-ring"></div><div class="fab-ring"></div><div class="fab-ring"></div></div>
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+  <div class="fab-tooltip">Chat with Adaeze</div>
+</button>
+
+<!-- ════════════════════════════════════════════════════
+     ASSISTANT OVERLAY
+════════════════════════════════════════════════════ -->
+<div id="assistant-overlay">
+
+  <!-- MODE PICKER -->
+  <div id="mode-picker">
+    <div class="picker-header">
+      <div class="picker-avatar">👩🏾‍💼</div>
+      <div class="picker-name">Adaeze</div>
+      <div class="picker-title">AI Visa Consultant · Visadom</div>
+      <div class="picker-tagline">🟢 Available now — no waiting</div>
+    </div>
+    <div class="picker-body">
+      <div class="picker-prompt">
+        How would you like to connect?
+        <span>Both modes have full conversation history with Adaeze</span>
+      </div>
+      <div class="picker-modes">
+        <button class="mode-btn" onclick="startMode('call')">
+          <span class="mode-icon">🎙️</span>
+          <div class="mode-label">Voice Call</div>
+          <div class="mode-desc">Speak naturally. Adaeze listens and responds with her voice.</div>
+        </button>
+        <button class="mode-btn" onclick="startMode('chat')">
+          <span class="mode-badge">Streaming</span>
+          <span class="mode-icon">💬</span>
+          <div class="mode-label">Live Chat</div>
+          <div class="mode-desc">Type your questions. Get instant, streaming text replies.</div>
+        </button>
+      </div>
+      <button class="picker-close" onclick="closeAssistant()">✕ Maybe later</button>
+    </div>
+  </div>
+
+  <!-- MODAL SHELL (shared between call & chat) -->
+  <div id="modal-shell">
+    <div class="modal-header" id="modal-header">
+      <div class="modal-header-row">
+        <div class="modal-agent-avatar" id="modal-avatar">
+          👩🏾‍💼
+          <div class="avatar-ring"></div>
+          <div class="avatar-ring"></div>
+        </div>
+        <div class="modal-agent-info">
+          <div class="modal-agent-name">Adaeze</div>
+          <div class="modal-agent-role">AI Visa Consultant · Visadom</div>
+        </div>
+        <button class="modal-close" id="modal-close-btn">✕</button>
+      </div>
+      <div class="modal-status-bar">
+        <div class="status-dot" id="modal-status-dot"></div>
+        <span id="modal-status-text">Initialising…</span>
+        <span class="mode-indicator" id="mode-label-badge"></span>
+        <span id="modal-timer" style="font-size:12px;color:rgba(255,255,255,.45);font-variant-numeric:tabular-nums;display:none">00:00</span>
+      </div>
+      <!-- waveform (call only) -->
+      <div class="waveform" id="modal-waveform">
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      </div>
+    </div>
+
+    <!-- Conversation -->
+    <div id="modal-convo"></div>
+
+    <!-- Call controls -->
+    <div id="call-controls">
+      <button class="ctrl-btn" id="mute-btn">
+        <div class="cb-circle">🔇</div><span>Mute</span>
+      </button>
+      <button id="mic-btn-main"><div class="mic-circle">🎙️</div><span id="mic-label">Tap to speak</span></button>
+      <button class="ctrl-btn" id="end-call-btn"><div class="cb-circle">📵</div><span>End</span></button>
+    </div>
+    <div class="call-hint" id="call-hint" style="display:none"></div>
+
+    <!-- Chat controls -->
+    <div id="chat-controls">
+      <div class="chat-input-row">
+        <textarea id="chat-input" placeholder="Ask Adaeze anything about visas…" rows="1"></textarea>
+        <button id="chat-send-btn" title="Send">➤</button>
+      </div>
+      <div class="chat-hint">Press Enter to send · Shift+Enter for new line</div>
+    </div>
+  </div>
+
+</div><!-- /assistant-overlay -->
+
+<script>
+/* ── Configuration ────────────────────────────────────────────────── */
+const FLASK = ""; // same origin; change to "http://localhost:5000" if needed
+
+/* ── DOM refs ──────────────────────────────────────────────────────── */
+const overlay       = document.getElementById("assistant-overlay");
+const modePicker    = document.getElementById("mode-picker");
+const modalShell    = document.getElementById("modal-shell");
+const modalConvo    = document.getElementById("modal-convo");
+const modalClosBtn  = document.getElementById("modal-close-btn");
+const statusDot     = document.getElementById("modal-status-dot");
+const statusText    = document.getElementById("modal-status-text");
+const modeBadge     = document.getElementById("mode-label-badge");
+const modalTimer    = document.getElementById("modal-timer");
+const modalAvatar   = document.getElementById("modal-avatar");
+const waveform      = document.getElementById("modal-waveform");
+const callControls  = document.getElementById("call-controls");
+const callHint      = document.getElementById("call-hint");
+const micBtn        = document.getElementById("mic-btn-main");
+const micLabel      = document.getElementById("mic-label");
+const muteBtn       = document.getElementById("mute-btn");
+const endCallBtn    = document.getElementById("end-call-btn");
+const chatControls  = document.getElementById("chat-controls");
+const chatInput     = document.getElementById("chat-input");
+const chatSendBtn   = document.getElementById("chat-send-btn");
+
+/* ── State ─────────────────────────────────────────────────────────── */
+let activeMode    = null;  // "call" | "chat"
+let history       = [];    // shared conversation history
+let callState     = "idle";
+let mediaStream   = null;
+let recognition   = null;  // Web Speech API STT
+let isMuted       = false;
+let timerInterval = null;
+let timerSeconds  = 0;
+
+/* ── TTS: preload voices on first interaction ──────────────────────── */
+// Some browsers populate the voice list asynchronously
+let _voicesReady = false;
+function _ensureVoices() {
+  if (_voicesReady) return;
+  window.speechSynthesis.getVoices(); // trigger load
+  _voicesReady = true;
+}
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = _ensureVoices;
+  _ensureVoices();
+}
+
+/* ══ OVERLAY OPEN / CLOSE ══════════════════════════════════════════ */
+function openAssistant() {
+  overlay.classList.add("open");
+  modePicker.style.display = "block";
+  modalShell.classList.remove("open");
+}
+
+function closeAssistant() {
+  if (activeMode === "call") teardownCall();
+  overlay.classList.remove("open");
+  modePicker.style.display = "block";
+  modalShell.classList.remove("open");
+  activeMode = null;
+}
+
+function backToPicker() {
+  if (activeMode === "call") teardownCall();
+  activeMode = null;
+  modalShell.classList.remove("open");
+  modePicker.style.display = "block";
+}
+
+/* ══ MODE SELECT ═══════════════════════════════════════════════════ */
+async function startMode(mode) {
+  activeMode = mode;
+  modePicker.style.display = "none";
+  modalShell.classList.add("open");
+  modalConvo.innerHTML = "";
+
+  if (mode === "call") {
+    modeBadge.textContent = "Voice Call Mode";
+    callControls.classList.add("visible");
+    chatControls.style.display = "none";
+    initCall();
+  } else {
+    modeBadge.textContent = "Live Chat Mode";
+    callControls.classList.remove("visible");
+    chatControls.style.display = "flex";
+    greetChat();
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CALL MODE
+══════════════════════════════════════════════════════════════════ */
+
+async function initCall() {
+  setCallState("connecting");
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    startTimer();
+    setCallState("listening");
+    greetCall();
+  } catch (err) {
+    setCallHint("❌ Mic access denied. Please allow the microphone.");
+    console.error(err);
+  }
+}
+
+function greetCall() {
+  const hello = "Hello! I'm Adaeze. How can I assist you with your visa journey today?";
+  appendCallLine("Adaeze", hello);
+  history.push({ role: "assistant", content: hello });
+  setCallState("speaking");
+  speakText(hello).then(() => setCallState("listening"));
+}
+
+micBtn.addEventListener("click", () => {
+  if (activeMode !== "call") return;
+  if (callState === "listening") startRecording();
+  else if (callState === "recording") stopRecording();
+});
+
+function startRecording() {
+  if (callState !== "listening") return;
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    setCallHint("❌ Speech recognition not supported in this browser.");
+    return;
+  }
+
+  recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => { setCallState("recording"); };
+
+  recognition.onresult = async (event) => {
+    const transcript = event.results[0][0].transcript;
+    if (!transcript) {
+      setCallHint("Could not understand. Try again.");
+      setCallState("listening");
+      return;
+    }
+
+    const userText = transcript.trim();
+    appendCallLine("You", userText);
+    history.push({ role: "user", content: userText });
+
+    setCallState("processing");
+    setCallHint('<span class="spinner"></span> Thinking…');
+
+    try {
+      const chatRes = await fetch(`${FLASK}/chat`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history }),
+      });
+      const chatData = await chatRes.json();
+
+      if (chatData.error || !chatData.reply) {
+        setCallHint("⚠️ No reply. Try again.");
+        setCallState("listening");
+        return;
+      }
+
+      const reply = chatData.reply.trim();
+      history.push({ role: "assistant", content: reply });
+      appendCallLine("Adaeze", reply);
+
+      setCallState("speaking");
+      await speakText(reply);
+      setCallState("listening");
+    } catch (err) {
+      setCallHint("⚠️ Connection error.");
+      setCallState("listening");
+    }
+  };
+
+  recognition.onerror = (event) => {
+    setCallHint("Could not hear clearly. Try again.");
+    setCallState("listening");
+  };
+
+  recognition.start();
+}
+
+function stopRecording() {
+  if (recognition) recognition.stop();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TTS — Web Speech API (replaces /speak endpoint & Piper)
+══════════════════════════════════════════════════════════════════ */
+function speakText(text) {
+  return new Promise((resolve) => {
+    if (!window.speechSynthesis) {
+      // Browser has no TTS support — degrade gracefully
+      console.warn("SpeechSynthesis not supported.");
+      resolve();
+      return;
+    }
+
+    // Cancel anything currently playing
+    window.speechSynthesis.cancel();
+
+    const utter = new SpeechSynthesisUtterance(text);
+
+    // Pick the best available voice:
+    // 1. Named voices that sound natural (Samantha on macOS/iOS, Zira on Windows)
+    // 2. Any en-US voice
+    // 3. Whatever is first in the list
+    const voices = window.speechSynthesis.getVoices();
+    const preferred =
+      voices.find(v => /samantha|zira|google us english/i.test(v.name)) ||
+      voices.find(v => v.lang === "en-US" && !v.localService === false) ||
+      voices.find(v => v.lang === "en-US") ||
+      voices[0];
+
+    if (preferred) utter.voice = preferred;
+
+    utter.rate   = 0.95;  // slightly slower = warmer, more consultant-like
+    utter.pitch  = 1.05;
+    utter.volume = isMuted ? 0 : 1;
+
+    utter.onend   = resolve;
+    utter.onerror = () => resolve(); // never block the call flow on TTS error
+
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+function teardownCall() {
+  if (recognition) { recognition.abort(); recognition = null; }
+  if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+  // Stop any in-progress speech synthesis
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  stopTimer();
+  callState = "idle";
+}
+
+endCallBtn.addEventListener("click", () => { teardownCall(); backToPicker(); });
+
+muteBtn.addEventListener("click", () => {
+  isMuted = !isMuted;
+  muteBtn.querySelector(".cb-circle").textContent = isMuted ? "🔈" : "🔇";
+  muteBtn.querySelector("span").textContent = isMuted ? "Unmute" : "Mute";
+  // Mute mic tracks
+  if (mediaStream) mediaStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+  // Mute/resume ongoing TTS speech
+  if (window.speechSynthesis) {
+    isMuted ? window.speechSynthesis.pause() : window.speechSynthesis.resume();
+  }
+});
+
+function setCallState(state) {
+  callState = state;
+  waveform.className = "waveform";
+  micBtn.className = "";
+  statusDot.className = "status-dot";
+
+  switch (state) {
+    case "connecting":
+      setStatus("Connecting…");
+      setCallHint('<span class="spinner"></span> Setting up…');
+      micBtn.classList.add("disabled");
+      break;
+    case "listening":
+      setStatus("Connected");
+      statusDot.classList.add("active");
+      micBtn.classList.remove("disabled");
+      micLabel.textContent = "Tap to speak";
+      setCallHint("Tap the mic when you're ready to speak.");
+      break;
+    case "recording":
+      setStatus("Listening to you…");
+      statusDot.classList.add("active");
+      waveform.classList.add("wf-recording");
+      micBtn.classList.add("recording");
+      micLabel.textContent = "Tap to send";
+      setCallHint("Recording… tap again when done.");
+      break;
+    case "processing":
+      setStatus("Processing…");
+      micBtn.classList.add("disabled");
+      break;
+    case "speaking":
+      setStatus("Adaeze is speaking…");
+      statusDot.classList.add("active");
+      waveform.classList.add("wf-speaking");
+      micBtn.classList.add("disabled");
+      modalAvatar.classList.add("speaking-active");
+      setCallHint("Adaeze is responding…");
+      break;
+  }
+  if (state !== "speaking") modalAvatar.classList.remove("speaking-active");
+}
+
+function setStatus(txt) { statusText.textContent = txt; }
+function setCallHint(html) { callHint.innerHTML = html; callHint.style.display = "block"; }
+
+function appendCallLine(speaker, text) {
+  const div = document.createElement("div");
+  div.className = "tr-line";
+  const cls = speaker === "Adaeze" ? "agent" : "user";
+  div.innerHTML = `<span class="tr-speaker ${cls}">${speaker}:</span> ${esc(text)}`;
+  modalConvo.appendChild(div);
+  modalConvo.scrollTop = modalConvo.scrollHeight;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CHAT MODE
+══════════════════════════════════════════════════════════════════ */
+function greetChat() {
+  if (history.length > 0) {
+    history.forEach(m => appendChatMsg(m.role === "assistant" ? "agent" : "user", m.content));
+  } else {
+    const txt = "Hello! I'm Adaeze, your Visadom assistant. How can I help you today?";
+    appendChatMsg("agent", txt);
+    history.push({ role: "assistant", content: txt });
+  }
+}
+
+async function handleChat() {
+  const text = chatInput.value.trim();
+  if (!text) return;
+  chatInput.value = "";
+  appendChatMsg("user", text);
+  history.push({ role: "user", content: text });
+
+  const typingEl = appendChatMsg("agent", '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>');
+
+  try {
+    const res = await fetch(`${FLASK}/chat_stream`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history }),
+    });
+
+    typingEl.remove();
+    const msgEl = appendChatMsg("agent", "");
+    const textSpan = msgEl.querySelector(".msg-text");
+    const cursor = document.createElement("span");
+    cursor.className = "stream-cursor";
+    textSpan.appendChild(cursor);
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let full = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      const lines = chunk.split("\n");
+      for (const line of lines) {
+        if (line.startsWith("data: ")) {
+          const token = line.slice(6);
+          if (token === "[DONE]") break;
+          full += token;
+          textSpan.textContent = full;
+          textSpan.appendChild(cursor);
+          modalConvo.scrollTop = modalConvo.scrollHeight;
+        }
+      }
+    }
+    cursor.remove();
+    history.push({ role: "assistant", content: full });
+  } catch (err) {
+    typingEl.textContent = "⚠️ Error connecting to Adaeze.";
+  }
+}
+
+chatSendBtn.addEventListener("click", handleChat);
+chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleChat(); } });
+
+function appendChatMsg(sender, text) {
+  const wrap = document.createElement("div");
+  wrap.className = `msg-wrap ${sender}`;
+  wrap.innerHTML = `<div class="msg-bubble"><div class="msg-text">${text}</div></div>`;
+  modalConvo.appendChild(wrap);
+  modalConvo.scrollTop = modalConvo.scrollHeight;
+  return wrap;
+}
+
+/* ── Helpers ──────────────────────────────────────────────────────── */
+function startTimer() {
+  modalTimer.style.display = "block";
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+    const s = String(timerSeconds % 60).padStart(2, "0");
+    modalTimer.textContent = `${m}:${s}`;
+  }, 1000);
+}
+function stopTimer() { clearInterval(timerInterval); timerInterval = null; timerSeconds = 0; modalTimer.style.display = "none"; }
+function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+/* ── Nav scroll ─────────────────────────────────────────────────── */
+const mainNav = document.getElementById("main-nav");
+window.addEventListener("scroll", () => mainNav.classList.toggle("scrolled", window.scrollY > 20), { passive: true });
+
+/* ── Reveal on scroll ───────────────────────────────────────────── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) { setTimeout(() => e.target.classList.add("visible"), i * 80); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+/* ── FAQ accordion ──────────────────────────────────────────────── */
+document.querySelectorAll(".faq-item").forEach(item => {
+  item.querySelector(".faq-q").addEventListener("click", () => {
+    const open = item.classList.contains("open");
+    document.querySelectorAll(".faq-item").forEach(i => i.classList.remove("open"));
+    if (!open) item.classList.add("open");
+  });
+});
+
+/* ── Modal close button ─────────────────────────────────────────── */
+modalClosBtn.addEventListener("click", closeAssistant);
+</script>
+</body>
+</html>
